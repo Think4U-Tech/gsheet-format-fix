@@ -1,0 +1,21 @@
+{
+  "name": "gsheet-format-fix",
+  "version": "1.0.0",
+  "description": "Repairs Google Sheets exports that look fine in the cloud but break in Excel - text not wrapping, notes collapsed to their first line, cells cut mid-character, hundreds of blank print pages. Windows + Microsoft Excel required.",
+  "author": {
+    "name": "Arthur Wang",
+    "email": "arthurwang@think4u-tech.com"
+  },
+  "homepage": "https://github.com/arthurwang-afk/gsheet-format-fix",
+  "repository": "https://github.com/arthurwang-afk/gsheet-format-fix",
+  "license": "MIT",
+  "keywords": [
+    "google-sheets",
+    "excel",
+    "xlsx",
+    "formatting",
+    "text-wrap",
+    "row-height",
+    "windows"
+  ]
+}

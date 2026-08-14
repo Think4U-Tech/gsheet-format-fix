@@ -1,0 +1,9 @@
+# working files produced at runtime, never part of the plugin
+work/
+*.pdf
+src.xlsx
+fixed.xlsx
+*.json.bak
+__pycache__/
+*.pyc
+~$*.xlsx

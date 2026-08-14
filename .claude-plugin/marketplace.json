@@ -1,0 +1,19 @@
+{
+  "name": "gsheet-format-fix",
+  "description": "Google Sheets to xlsx layout repair for Windows + Excel",
+  "owner": {
+    "name": "Arthur Wang",
+    "email": "arthurwang@think4u-tech.com"
+  },
+  "plugins": [
+    {
+      "name": "gsheet-format-fix",
+      "description": "Repairs Google Sheets exports that break in Excel: text not wrapping, notes collapsed to one line, cells cut mid-character, blank print pages. Verifies the result by rendering and diffing every cell against the render.",
+      "version": "1.0.0",
+      "source": "./",
+      "author": {
+        "name": "Arthur Wang"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Windows-only plugin. CMD is picky about line endings on label-like lines,
+# and PowerShell/CMD are the only consumers, so pin both to CRLF on checkout.
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.py  text eol=lf
+*.md  text eol=lf
+*.json text eol=lf
