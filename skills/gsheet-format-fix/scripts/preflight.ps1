@@ -14,7 +14,7 @@ param(
   [switch]$NoInstall
 )
 
-$VERSION   = '1.0.0'
+$VERSION   = '1.0.1'
 $markerDir = Join-Path $env:LOCALAPPDATA 'gsheet-format-fix'
 $marker    = Join-Path $markerDir "preflight-$VERSION.ok"
 
@@ -99,7 +99,7 @@ if ($py) {
 $soffice = Get-Command soffice -ErrorAction SilentlyContinue
 if ($soffice) { Say 'INFO' 'LibreOffice present but unused - Excel COM takes priority.' }
 
-Say 'INFO' 'Google Sheets download falls back: workspace MCP -> public export URL -> manual download.'
+Say 'INFO' 'Google Sheets download: any Drive MCP that writes to disk, else the public export URL, else a base64 connector (small files only), else you download it yourself. All four work.'
 
 # ---------------------------------------------------------------- result
 if (-not $blocked) {

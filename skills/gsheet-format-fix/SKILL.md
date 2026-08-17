@@ -57,9 +57,20 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File "$SK/scripts/preflight.ps1" -Force
 ### 1. 取得檔案
 
 Google Sheets 連結 → 從 URL 取 `spreadsheetId`（`/d/` 與 `/edit` 之間那段）。
-**依序嘗試三層，成功就往下走：**
 
-**第 1 層：google-workspace MCP**（支援私有檔）
+**先做前置查詢**（如果有任何 Drive 類 MCP 可用）。這一步很便宜，而且能提早判斷後面哪一層走得通：
+
+```
+mcp__<drive-connector>__get_file_metadata(fileId=<id>, excludeContentSnippets=true)
+```
+
+拿到 `title`、`fileSize`、`owner`、`mimeType`。`mimeType` 不是
+`application/vnd.google-apps.spreadsheet` 就不是 Google 試算表，停下來問使用者。
+
+**然後依序嘗試四層，成功就往下走。順序的原則是「能直接寫檔的優先」——
+把檔案內容拉進對話會吃掉大量上下文。**
+
+**第 1 層：能直接寫檔到磁碟的 Drive MCP**（最佳，支援私有檔）
 
 ```
 mcp__google-workspace__export_file(fileId=<id>, format='xlsx', outputPath=<WORK 下的資料夾>)
@@ -68,7 +79,7 @@ mcp__google-workspace__export_file(fileId=<id>, format='xlsx', outputPath=<WORK 
 - 目標資料夾**必須先建立**，否則會 ENOENT。
 - 這個工具**常常回傳 schema 錯誤但檔案其實已經寫成功**。不要盲目重試，先去看檔案在不在。
 
-**第 2 層：公開匯出網址**（沒有 MCP、但檔案是「知道連結的人皆可檢視」時可用，零設定）
+**第 2 層：公開匯出網址**（零設定，但只適用於「知道連結的人皆可檢視」的檔案）
 
 ```bash
 curl -L -o "WORK/src.xlsx" "https://docs.google.com/spreadsheets/d/<ID>/export?format=xlsx"
@@ -76,10 +87,33 @@ curl -L -o "WORK/src.xlsx" "https://docs.google.com/spreadsheets/d/<ID>/export?f
 
 拿到的若是 HTML 登入頁（開頭是 `<`、或小於 10KB），代表檔案不是公開的 → 進第 3 層。
 
-**第 3 層：請使用者自己下載**
+**第 3 層：只能回傳 base64 的 Drive 連接器**（例如 Claude 內建的 Google Drive 連接器）
+
+```
+mcp__<drive-connector>__download_file_content(
+    fileId=<id>,
+    exportMimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+```
+
+**先看大小再決定要不要用。** 這類工具把整個檔案以 base64 塞進對話，
+不是寫到磁碟。base64 會膨脹 4/3，而 Google Sheet 匯出成 xlsx 之後通常是
+原始 `fileSize` 的 **3～6 倍**。
+
+判斷式：`fileSize × 5 × 1.33 > 400KB` 就**不要用這一層**，直接進第 4 層。
+（實例：一份 `fileSize=166KB` 的試算表匯出後是 828KB，base64 約 1.1MB —
+ 灌進上下文約 28 萬 tokens，完全不划算。）
+
+真的走這一層時，把回傳的 base64 存檔後解碼：
+
+```bash
+python -c "import base64,sys; open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1],encoding='utf-8').read()))" b64.txt "WORK/src.xlsx"
+```
+
+**第 4 層：請使用者自己下載**
 
 請他在瀏覽器開檔 →「檔案 › 下載 › Microsoft Excel (.xlsx)」→ 把本機路徑給你。
-這一層永遠可行，不要因為前兩層失敗就放棄。
+這一層永遠可行，不要因為前三層失敗就放棄。**大檔案時這其實是最好的選擇，
+不是退而求其次** —— 使用者點三下，比灌 28 萬 tokens 進上下文快得多。
 
 **共同收尾**：檢查檔案大小 **> 10KB**；檔名含中文立刻改成 ASCII（`WORK\src.xlsx`）。
 本機 xlsx 輸入也是先複製一份成 `WORK\src.xlsx`。**原始檔全程不動。**
