@@ -134,18 +134,32 @@ foreach ($inf in $info) {
     }
   }
 
-  # 4. wrapped cells that share a row with a merged range (step 2 skipped them)
-  foreach ($r in $mergedRows) {
-    if ($r -gt $lastR) { continue }
+  # 4. every wrapped cell, re-measured with a safety margin.
+  #
+  # AutoFit in step 2 sizes rows using Excel's PRINT metrics. Excel's on-screen
+  # layout engine breaks lines slightly differently, so text that ends within
+  # ~1.5 width units of the column edge prints on one line but wraps to two on
+  # screen - and then the row is one line too short and the user sees it clipped.
+  # Rendering to PDF cannot catch this, because the PDF is the print layout.
+  # Measuring at (width - SCREEN_MARGIN) buys that extra line up front.
+  #
+  # Real case: A9 = "[standard rollout]\n(one company only)" at column width
+  # 24.36 measured 30pt, but 44.5pt once the width dropped to 22.9. The row was
+  # set to 31pt and clipped on screen while printing perfectly.
+  $SCREEN_MARGIN = 1.5
+  for ($r = 1; $r -le $lastR; $r++) {
     for ($c = 1; $c -le $lastC; $c++) {
       $cell = $ws.Cells.Item($r, $c)
-      if ($cell.MergeCells) { continue }
+      if ($cell.MergeCells) { continue }          # merged anchors handled in step 3
       if (-not $cell.WrapText) { continue }
       $v = $cell.Value2
-      if ($null -eq $v -or "$v".Trim() -eq '') { continue }
-      if ("$v".Length -lt 12 -and "$v" -notmatch "`n") { continue }   # short single line always fits
+      # only text wraps - numbers and dates always occupy a single line
+      if ($v -isnot [string]) { continue }
+      if ($v.Trim() -eq '') { continue }
       $w = [double]$ws.Columns.Item($c).ColumnWidth
-      $need = (Measure-Height $ws $cell ($w - 0.5) $sCol $xl) + 4
+      # cheap skip: short single-line text is never near the column edge
+      if ($v -notmatch "`n" -and $v.Length * 2 -lt ($w - 4)) { continue }
+      $need = (Measure-Height $ws $cell ($w - $SCREEN_MARGIN) $sCol $xl) + 4
       if ([double]$ws.Rows.Item($r).RowHeight -lt $need) {
         $ws.Rows.Item($r).RowHeight = $need
         $stat.tightBumped++

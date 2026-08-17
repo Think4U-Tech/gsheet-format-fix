@@ -14,7 +14,7 @@ param(
   [switch]$NoInstall
 )
 
-$VERSION   = '1.0.1'
+$VERSION   = '1.0.2'
 $markerDir = Join-Path $env:LOCALAPPDATA 'gsheet-format-fix'
 $marker    = Join-Path $markerDir "preflight-$VERSION.ok"
 

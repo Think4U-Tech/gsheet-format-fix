@@ -9,7 +9,7 @@
     {
       "name": "gsheet-format-fix",
       "description": "Repairs Google Sheets exports that break in Excel: text not wrapping, notes collapsed to one line, cells cut mid-character, blank print pages. Verifies the result by rendering and diffing every cell against the render.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "source": "./",
       "author": {
         "name": "Arthur Wang"
