@@ -135,6 +135,33 @@ Google Sheets 下載的四層降級（順序原則：**能直接寫檔的優先*
 - 整張表是截圖的情況 → 只能讓它不被分頁切斷，無法變成可搜尋的表格
 - 收檔方沒有 Microsoft JhengHei → 列高是依實際字型算的，換字型還是會偏
 
+## 維護：發版流程
+
+**改了東西一定要升版號並打 tag，否則使用者拿不到。** Claude Code 安裝時抓的是
+版號對應的 git tag，不是 `main`。曾經踩過：改完內容直接推 `main` 卻沒升版，
+使用者裝到的還是舊 tag 的內容。
+
+```bash
+# 1. 三處版號要一致
+#    .claude-plugin/plugin.json
+#    .claude-plugin/marketplace.json
+#    skills/gsheet-format-fix/scripts/preflight.ps1  ($VERSION)
+
+# 2. 驗證 manifest
+claude plugin validate .
+
+# 3. 提交、打 tag、推上去
+git add -A && git commit -m "vX.Y.Z: ..."
+git tag vX.Y.Z && git push origin main && git push origin vX.Y.Z
+
+# 4. 本機驗收
+claude plugin marketplace update gsheet-format-fix
+claude plugin update gsheet-format-fix@gsheet-format-fix
+```
+
+驗收時檢查 `~/.claude/plugins/installed_plugins.json` 的 `gitCommitSha`
+是否等於你剛打的 tag 指向的 commit。不一致就是版號沒升。
+
 ## 授權
 
 MIT
