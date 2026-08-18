@@ -9,7 +9,7 @@ Google Sheets 的檔案在雲端看起來完全正常，下載成 `.xlsx` 之後
 ## 安裝
 
 ```bash
-/plugin marketplace add arthurwang-afk/gsheet-format-fix
+/plugin marketplace add Think4U-Tech/gsheet-format-fix
 ```
 
 ```bash
@@ -104,13 +104,14 @@ Google Sheets 匯出 xlsx 時，把儲存格的「自動換行」寫成**關閉*
 | Microsoft Excel | ❌ 商業授權軟體，無法隨 plugin 散布 |
 | Python 3 | ❌ 需自行安裝（會告訴你去哪裝） |
 | `openpyxl`、`pymupdf` | ✅ 自動 `pip install` |
-| Google Sheets 下載權限 | ✅ 三層降級，多數情況零設定 |
+| Google Sheets 下載權限 | ✅ 四層降級，多數情況零設定 |
 
-Google Sheets 下載的三層降級：
+Google Sheets 下載的四層降級（順序原則：**能直接寫檔的優先**，把檔案內容拉進對話會吃掉大量上下文）：
 
-1. 有 `google-workspace` MCP → 直接讀，支援私有檔
-2. 沒有，但連結是「知道連結的人皆可檢視」→ 走公開匯出網址，**零設定**
-3. 都不行 → 請你自己在瀏覽器下載，貼本機路徑
+1. 能**直接寫檔**的 Drive MCP（如 `google-workspace`）→ 支援私有檔，最佳
+2. 公開匯出網址 → **零設定**，但需「知道連結的人皆可檢視」
+3. 只能回傳 base64 的 Drive 連接器（如 Claude 內建 Google Drive）→ 小檔案才划算，有大小護欄
+4. 請你自己在瀏覽器下載，貼本機路徑 → **大檔案時這其實是最好的選擇**，點三下比灌 28 萬 tokens 進上下文快
 
 ## 兩種修法
 
